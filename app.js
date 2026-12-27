@@ -109,6 +109,16 @@ function drawWishingText(){
  drawCentered(senderName,y,bodySize+4,'#ffd27a',700);
  y+=bodyLine*.98;
  if(senderPosition)drawCentered(senderPosition,y,bodySize,'#f7e6c5',500);
+
+ // Subtle attribution embedded in every exported artwork.
+ ctx.save();
+ ctx.globalAlpha=0.48;
+ ctx.font='400 18px "DM Sans", sans-serif';
+ ctx.textAlign='center';
+ ctx.textBaseline='bottom';
+ ctx.fillStyle='#d9e4ef';
+ ctx.fillText('Made on khwishing.vercel.app',w/2,h-18);
+ ctx.restore();
 }
 async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,cx=p.x*canvas.width,cy=p.y*canvas.height,d=p.w*canvas.width;ctx.save();ctx.beginPath();ctx.arc(cx,cy,d/2,0,Math.PI*2);ctx.clip();const side=Math.min(photoImage.width,photoImage.height);const sx=(photoImage.width-side)/2,sy=(photoImage.height-side)/2;ctx.drawImage(photoImage,sx,sy,side,side,cx-d/2,cy-d/2,d,d);ctx.restore()}drawWishingText();$('download').disabled=false}
 $('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});

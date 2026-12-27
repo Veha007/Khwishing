@@ -37,3 +37,8 @@ V10 PNG download update:
 - Exports the preview at its native 1400px-wide canvas size (no artificial upscaling).
 - Download button shows a short preparing/ready state.
 - Node syntax check required before release.
+
+V11 attribution:
+- Added a small, low-contrast “Made on khwishing.vercel.app” watermark at the bottom of the artwork canvas.
+- Watermark is part of the canvas render, so it appears in downloaded PNGs for both templates.
+- It is intentionally subtle and does not dominate the design.

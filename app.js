@@ -1,0 +1,185 @@
+const templates=[
+ {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
+ {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
+ {id:3,name:'New Year 2027 - 3',src:'assets/new-year-2027-3.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
+ {id:4,name:'New Year 2027 - 4',src:'assets/new-year-2027-4.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}}
+];
+const blessingLines=[
+ 'សូមបួងសួងដល់គុណបុណ្យព្រះរតនត្រ័យ និងវត្ថុស័ក្តិសិទ្ធិក្នុងលោក',
+ 'តាមបីបាច់ ថែរក្សា និងប្រសិទ្ធពរជ័យ សិរីមង្គល បវរមហាប្រសើរ',
+ 'ជូនចំពោះ',
+ 'ក្នុងឱកាសចូលឆ្នាំថ្មី ឆ្នាំសកល ២០២៧ ព.ស ២៥៧០',
+ 'យើងខ្ញុំសូមបួងសួងដល់គុណបុណ្យ ព្រះរតនត្រ័យ កែវទាំងបី វត្ថុស័ក្តិសិទ្ធិក្នុងលោក',
+ 'និងទេវតាឆ្នាំថ្មី សូមប្រោសព្រំសព្ទសាធុការពរ សិរីសួស្តី ជ័យមង្គលវិបុលសុខ',
+ 'បវរមហាប្រសើរថ្លៃថ្លាជូនចំពោះ',
+ 'ព្រមទាំងក្រុមគ្រួសារ សូមបានប្រកបនូវពុទ្ធពរទាំងបួនប្រការគឺ អាយុ វណ្ណៈ សុខៈ ពលៈ',
+ 'កុំបីឃ្លៀងឃ្លាតឡើយ ។',
+ 'សូមគោរពជូនពរពី'
+];
+let lang='km',chosen=null,photoImage=null,photoFileName='';
+const $=id=>document.getElementById(id); const canvas=$('previewCanvas'),ctx=canvas.getContext('2d');
+
+const words={
+ km:{choose:'ជ្រើសរើសម៉ូដ',supportNav:'គាំទ្រ',tag:'សារជូនពរផ្ទាល់ខ្លួន · 2027',title:'បង្កើតសារជូនពរឆ្នាំថ្មីរបស់អ្នក។',sub:'ជ្រើសរើសម៉ូដ បន្ថែមរូបថត និងឈ្មោះ រួចទាញយកជារូបភាព។',edit:'កែសម្រួលលិខិតជូនពរ',empty:'សូមជ្រើសរើសម៉ូដដើម្បីចាប់ផ្តើម',step:'បំពេញព័ត៌មានងាយៗ',photo:'រូបថតអ្នកដែលត្រូវជូនពរ',upload:'បញ្ចូលរូបថត',recipient:'នាម និងគោត្តនាមអ្នកទទួលពរ',recipientPosition:'មុខតំណែងអ្នកទទួលពរ (ជាជម្រើស)',sender:'នាម និងគោត្តនាមអ្នកជូនពរ',senderPosition:'មុខតំណែងអ្នកជូនពរ (ជាជម្រើស)',note:'🔒 រូបថតរបស់អ្នកត្រូវបានដំណើរការនៅក្នុងកម្មវិធីរុករករបស់អ្នក ហើយមិនត្រូវបានផ្ញើទៅម៉ាស៊ីនមេទេ។',download:'ទាញយក PNG',change:'ប្តូរម៉ូដ',preview:'មើលជាមុន',supportTitle:'ពេញចិត្តនឹង KHWishing មែនទេ?',supportText:'បងប្អូន​អាចជួយគាំទ្រKhWishingដោយប៉ាវកាហ្វេខ្ញុំមួយកែវ។',coffee:'គាំទ្រ KHWishing',qrTitle:'ទិញកាហ្វេមួយកែវជួយគាំទ្រ KHWishing',qrText:'ស្កេន KHQR ខាងក្រោម ប្រសិនបើអ្នកចង់គាំទ្រសេវានេះ។ ការគាំទ្រគឺស្ម័គ្រចិត្តទាំងស្រុង។',qrNote:'ការបរិច្ចាគជាជម្រើស មិនចាំបាច់បង់ប្រាក់ដើម្បីប្រើ KHWishing ទេ。'},
+ en:{choose:'Choose a template',supportNav:'Support',tag:'PERSONALIZED WISHING PAPERS · 2027',title:'Create your New Year wishes.',sub:'Choose a design, add a photo and names, then download your image.',edit:'Customize your wishing paper',empty:'Choose a template to get started',step:'Fill in a few details',photo:'Photo of the person receiving wishes',upload:'Upload a photo',recipient:'Recipient full name',recipientPosition:'Recipient position (optional)',sender:'Your full name',senderPosition:'Your position (optional)',note:'🔒 Your photo is processed in your browser and is never uploaded.',download:'Download PNG',change:'Change template',preview:'Live preview',supportTitle:'Enjoying KHWishing?',supportText:'You can support this free service by buying me a coffee.',coffee:'Support KHWishing',qrTitle:'Buy KHWishing a coffee',qrText:'Scan the KHQR code below if you would like to support this service. Support is completely optional.',qrNote:'Support is optional. You never need to pay to use KHWishing.'}
+};
+
+function setLanguage(){document.documentElement.lang=lang;document.querySelectorAll('[data-i]').forEach(el=>{const key=el.dataset.i;if(words[lang][key])el.textContent=words[lang][key]});$('language').textContent=lang==='km'?'🇬🇧 English':'🇰🇭 ខ្មែរ';$('recipient').placeholder=lang==='km'?'បញ្ចូលនាម និងគោត្តនាម...':'Enter recipient full name...';$('recipientPosition').placeholder=lang==='km'?'បញ្ចូលមុខតំណែង...':'Enter recipient position...';$('sender').placeholder=lang==='km'?'បញ្ចូលនាម និងគោត្តនាម...':'Enter your full name...';$('senderPosition').placeholder=lang==='km'?'បញ្ចូលមុខតំណែង...':'Enter your position...';}
+$('language').addEventListener('click',()=>{lang=lang==='km'?'en':'km';setLanguage()});
+function renderTemplates(){const grid=$('templateGrid');grid.innerHTML='';templates.forEach(t=>{const b=document.createElement('button');b.className='template-card'+(chosen?.id===t.id?' active':'');b.innerHTML=`<div class="template-image"><img src="${t.src}" alt="${t.name}"><span class="select-mark">${chosen?.id===t.id?'✓':'↗'}</span></div><div class="template-meta"><strong>${t.name}</strong><span>${chosen?.id===t.id?'Selected':'2027 Edition'}</span></div>`;b.addEventListener('click',()=>selectTemplate(t));grid.appendChild(b)})}
+function selectTemplate(t){chosen=t;$('empty').hidden=true;$('editorLayout').hidden=false;$('selectedName').textContent=t.name;renderTemplates();drawPreview();$('editor').scrollIntoView({behavior:'smooth',block:'start'})}
+function drawCentered(text,y,size,color='#ffe0a0',weight=500){
+ if(!text)return;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=1.5;
+ ctx.fillText(text,canvas.width/2,y);ctx.restore();
+}
+function wrapKhmer(text,maxWidth,font){
+ ctx.save();ctx.font=font;
+ const words=String(text).trim().split(/\s+/).filter(Boolean),lines=[];
+ let line='';
+ for(const word of words){
+  const test=line?line+' '+word:word;
+  if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}
+  else line=test;
+ }
+ if(line)lines.push(line);
+ ctx.restore();return lines;
+}
+function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=400){
+ const font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
+ const lines=wrapKhmer(text,maxWidth,font);
+ ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=1;
+ lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight));
+ ctx.restore();return y+lines.length*lineHeight;
+}
+function drawWishingText(){
+ const w=canvas.width,h=canvas.height,max=w*.88;
+ const titleSize=52, headerSize=34, headerLine=46;
+ const recipientSize=39;
+
+ // A shared headline position across all four designs, in the clear space above the portrait.
+ drawParagraph('សួស្ដី​ឆ្នាំ​ថ្មី​ ឆ្នាំ​សកល​ ២០២៧',h*.112, titleSize,w*.94,62,'#ffd27a',700);
+
+ // Keep the original formal blessing below the new headline and above the photo frame.
+ let hy=h*.165;
+ hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',600);
+ hy=drawParagraph(blessingLines[1],hy+3,headerSize,max,headerLine,'#ffe0a0',600);
+ drawCentered(blessingLines[2],hy+headerLine*.10,headerSize*1.04,'#ffd27a',700);
+
+ // Recipient name and position share the same centered text area and consistent spacing.
+ let y=h*.565;
+ const recipient=$('recipient').value.trim()||'នាម និងគោត្តនាម';
+ drawParagraph(recipient,y,recipientSize,max,48,'#ffd27a',700);
+ y+=60;
+ const recipientPosition=$('recipientPosition').value.trim();
+ if(recipientPosition)drawParagraph(recipientPosition,y,31,max,43,'#f7e6c5',500);
+ // Reserve the same row whether a position is entered or not, so later text never jumps.
+ y+=52;
+
+ const recipientText=$('recipient').value.trim()||'នាម និងគោត្តនាម';
+ const paragraphs=[
+  blessingLines[3],
+  blessingLines[4],
+  blessingLines[5],
+  blessingLines[6]+' '+recipientText,
+  blessingLines[7],
+  blessingLines[8]
+ ];
+ const senderName=$('sender').value.trim()||'នាម និងគោត្តនាម';
+ const senderPosition=$('senderPosition').value.trim();
+ const senderBlockHeight=senderPosition?116:72;
+ const bottom=h*.925;
+ let bodySize=32, bodyLine=bodySize*1.52, linesByParagraph=[];
+ for(let attempt=0;attempt<7;attempt++){
+  bodyLine=bodySize*1.52;
+  linesByParagraph=paragraphs.map(p=>wrapKhmer(p,max,`400 ${bodySize}px "Kantumruy Pro", sans-serif`));
+  const lines=linesByParagraph.reduce((n,a)=>n+a.length,0);
+  const contentHeight=lines*bodyLine;
+  const remaining=bottom-(y+contentHeight+senderBlockHeight);
+  if(remaining>=0 && bodySize>=25)break;
+  bodySize-=1;
+ }
+ bodyLine=bodySize*1.52;
+ const totalLines=linesByParagraph.reduce((n,a)=>n+a.length,0);
+ const textHeight=totalLines*bodyLine;
+ const gapCount=paragraphs.length;
+ const availableGap=Math.max(9,(bottom-(y+textHeight+senderBlockHeight))/gapCount);
+ paragraphs.forEach(paragraph=>{
+  y=drawParagraph(paragraph,y,bodySize,max,bodyLine,'#f7e6c5',400);
+  y+=availableGap;
+ });
+ y+=4;
+ drawParagraph(blessingLines[9],y,bodySize,max,bodyLine,'#f7e6c5',500);
+ y+=bodyLine*1.02;
+ drawParagraph(senderName,y,bodySize+4,max,bodyLine,'#ffd27a',700);
+ y+=bodyLine*.98;
+ if(senderPosition)drawParagraph(senderPosition,y,bodySize,max,bodyLine,'#f7e6c5',500);
+
+ // Subtle attribution embedded in every exported artwork.
+ ctx.save();
+ ctx.globalAlpha=0.48;
+ ctx.font='400 18px "DM Sans", sans-serif';
+ ctx.textAlign='center';
+ ctx.textBaseline='bottom';
+ ctx.fillStyle='#d9e4ef';
+ ctx.fillText('Made on khwishing.vercel.app',w/2,h-18);
+ ctx.restore();
+}
+async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,cx=p.x*canvas.width,cy=p.y*canvas.height,d=p.w*canvas.width;ctx.save();ctx.beginPath();ctx.arc(cx,cy,d/2,0,Math.PI*2);ctx.clip();const side=Math.min(photoImage.width,photoImage.height);const sx=(photoImage.width-side)/2,sy=(photoImage.height-side)/2;ctx.drawImage(photoImage,sx,sy,side,side,cx-d/2,cy-d/2,d,d);ctx.restore()}drawWishingText();$('download').disabled=false}
+$('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});
+['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
+$('download').addEventListener('click',async()=>{
+ if(!chosen||!canvas.width||!canvas.height)return;
+ const button=$('download');
+ const originalLabel=button.innerHTML;
+ button.disabled=true;
+ button.innerHTML='<span>Preparing PNG…</span>';
+ try{
+  // Export the exact preview canvas at its native 1400px-wide resolution.
+  // PNG is lossless; enlarging the canvas would only interpolate pixels.
+  const blob=await new Promise((resolve,reject)=>{
+   canvas.toBlob(result=>result?resolve(result):reject(new Error('PNG export failed')),'image/png');
+  });
+  const filename=`KHWishing-New-Year-2027-${chosen.id}.png`;
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=filename;
+  link.style.display='none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Keep the object URL alive briefly so mobile browsers can finish the download.
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  button.innerHTML='<span>PNG Ready ✓</span>';
+ }catch(error){
+  console.error('KHWishing PNG download failed:',error);
+  // Fallback for browsers that do not support canvas.toBlob.
+  try{
+   const dataUrl=canvas.toDataURL('image/png');
+   const fallback=document.createElement('a');
+   fallback.href=dataUrl;
+   fallback.download=`KHWishing-New-Year-2027-${chosen.id}.png`;
+   document.body.appendChild(fallback);
+   fallback.click();
+   fallback.remove();
+   button.innerHTML='<span>PNG Ready ✓</span>';
+  }catch(fallbackError){
+   console.error('PNG fallback failed:',fallbackError);
+   button.innerHTML='<span>Download failed — please try again</span>';
+  }
+ }finally{
+  setTimeout(()=>{button.disabled=false;button.innerHTML=originalLabel;},1800);
+ }
+});
+$('changeTemplate').addEventListener('click',()=>{chosen=null;photoImage=null;$('photo').value='';$('uploadName').textContent=words[lang].upload;$('recipient').value='';$('recipientPosition').value='';$('sender').value='';$('senderPosition').value='';$('editorLayout').hidden=true;$('empty').hidden=false;renderTemplates();$('templates').scrollIntoView({behavior:'smooth'})});
+
+const supportDialog=$('supportDialog');
+$('openSupport').addEventListener('click',()=>{supportDialog.hidden=false;$('closeSupport').focus();});
+$('closeSupport').addEventListener('click',()=>{supportDialog.hidden=true;$('openSupport').focus();});
+supportDialog.addEventListener('click',e=>{if(e.target===supportDialog){supportDialog.hidden=true;$('openSupport').focus();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!supportDialog.hidden){supportDialog.hidden=true;$('openSupport').focus();}});
+setLanguage();renderTemplates();

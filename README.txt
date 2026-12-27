@@ -29,3 +29,11 @@ V9 photo-frame correction:
 - Upload UI recommends square 1:1 photos for best results.
 - Both templates use the same centered circular frame geometry.
 - Node syntax check passed.
+
+V10 PNG download update:
+- Download format changed from JPEG to PNG.
+- Uses canvas.toBlob('image/png') and a temporary object URL for more reliable downloads.
+- Includes a data URL fallback for browsers without toBlob support.
+- Exports the preview at its native 1400px-wide canvas size (no artificial upscaling).
+- Download button shows a short preparing/ready state.
+- Node syntax check required before release.

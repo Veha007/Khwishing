@@ -1,6 +1,6 @@
 const templates=[
- {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.34,w:.205,h:.205,shape:'circle'}},
- {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.34,w:.205,h:.205,shape:'circle'}}
+ {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.385,w:.245,h:.245,shape:'circle'}},
+ {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.385,w:.245,h:.245,shape:'circle'}}
 ];
 const blessingLines=[
  'សូមបួងសួងដល់គុណបុណ្យព្រះរតនត្រ័យ និងវត្ថុស័ក្តិសិទ្ធិក្នុងលោក',
@@ -30,7 +30,7 @@ function drawCentered(text,y,size,color='#ffe0a0',weight=500){
  if(!text)return;
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
- ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.24)';ctx.shadowBlur=2;
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=1.5;
  ctx.fillText(text,canvas.width/2,y);ctx.restore();
 }
 function wrapKhmer(text,maxWidth,font){
@@ -49,51 +49,63 @@ function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=40
  const font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
  const lines=wrapKhmer(text,maxWidth,font);
  ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=2;
- lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight,maxWidth));
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=1;
+ lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight));
  ctx.restore();return y+lines.length*lineHeight;
 }
 function drawWishingText(){
- const w=canvas.width,h=canvas.height;
- const max=w*.84;
- const headerSize=Math.max(17,w*.0152), headerLine=headerSize*1.48;
- const bodySize=Math.max(15,w*.0135), bodyLine=bodySize*1.48;
- // Header: above the portrait frame, exactly as requested.
- let hy=h*.105;
- hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',500);
- hy=drawParagraph(blessingLines[1],hy+headerLine*.08,headerSize,max,headerLine,'#ffe0a0',500);
- drawCentered(blessingLines[2],hy+headerLine*.12,headerSize*1.05,'#ffd27a',600);
+ const w=canvas.width,h=canvas.height,max=w*.88;
+ // Canvas is exported at 1400px wide and displayed at roughly 590px on mobile.
+ // These sizes intentionally render substantially larger than the previous build.
+ const headerSize=38, headerLine=53;
+ const recipientSize=38, bodyLineFactor=1.48;
+ let hy=h*.145;
+ hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',600);
+ hy=drawParagraph(blessingLines[1],hy+4,headerSize,max,headerLine,'#ffe0a0',600);
+ drawCentered(blessingLines[2],hy+headerLine*.12,headerSize*1.05,'#ffd27a',700);
 
- // Name and optional title sit directly beneath the portrait frame.
- let y=h*.475;
+ // Recipient details begin below the complete circular portrait frame.
+ let y=h*.555;
  const recipient=$('recipient').value.trim()||'នាម និងគោត្តនាម';
- drawCentered(recipient,y,bodySize*1.22,'#ffd27a',700);
- y+=bodyLine*1.12;
+ drawCentered(recipient,y,recipientSize,'#ffd27a',700);
+ y+=recipientSize*1.55;
  const recipientPosition=$('recipientPosition').value.trim();
- if(recipientPosition){drawCentered(recipientPosition,y,bodySize*.96,'#f7e6c5',500);y+=bodyLine;}
- y+=bodyLine*.22;
+ if(recipientPosition){drawCentered(recipientPosition,y,30,'#f7e6c5',500);y+=42;}
 
- // Body text uses a controlled line-height and a slightly smaller size
- // so the complete Khmer blessing remains inside the printable artwork.
- const body=[
+ // Main blessing is wrapped without horizontal squeezing. Calculate its
+ // required height first, then use a consistent readable size for the block.
+ const recipientText=$('recipient').value.trim()||'នាម និងគោត្តនាម';
+ const paragraphs=[
   blessingLines[3],
   blessingLines[4],
   blessingLines[5],
-  blessingLines[6]+' '+recipient,
+  blessingLines[6]+' '+recipientText,
   blessingLines[7],
   blessingLines[8]
  ];
- body.forEach((paragraph,i)=>{
+ const availableBottom=h*.925;
+ let bodySize=29, bodyLine=bodySize*bodyLineFactor, gap=12;
+ let measured;
+ for(let attempt=0;attempt<4;attempt++){
+  bodyLine=bodySize*bodyLineFactor;
+  measured=paragraphs.map(p=>wrapKhmer(p,max,`400 ${bodySize}px "Kantumruy Pro", sans-serif`));
+  const count=measured.reduce((n,lines)=>n+lines.length,0);
+  const estimated=count*bodyLine+(paragraphs.length-1)*gap+110;
+  if(y+estimated<=availableBottom)break;
+  bodySize-=2;gap=Math.max(7,gap-1);
+ }
+ bodyLine=bodySize*bodyLineFactor;
+ paragraphs.forEach((paragraph,i)=>{
   y=drawParagraph(paragraph,y,bodySize,max,bodyLine,'#f7e6c5',400);
-  y+=bodyLine*(i===0?0.25:0.08);
+  y+=gap;
  });
- y+=bodyLine*.12;
+ y+=5;
  drawCentered(blessingLines[9],y,bodySize,'#f7e6c5',500);
  y+=bodyLine*1.05;
- drawCentered($('sender').value.trim()||'នាម និងគោត្តនាម',y,bodySize*1.12,'#ffd27a',700);
- y+=bodyLine*.98;
+ drawCentered($('sender').value.trim()||'នាម និងគោត្តនាម',y,bodySize+3,'#ffd27a',700);
+ y+=bodyLine*.95;
  const senderPosition=$('senderPosition').value.trim();
- if(senderPosition)drawCentered(senderPosition,y,bodySize*.96,'#f7e6c5',500);
+ if(senderPosition)drawCentered(senderPosition,y,bodySize,'#f7e6c5',500);
 }
 async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,x=p.x*canvas.width,y=p.y*canvas.height,w=p.w*canvas.width,h=p.h*canvas.height;ctx.save();if(p.shape==='circle'){ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.clip()}else{ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,12);ctx.clip()}const ar=photoImage.width/photoImage.height;let sw=photoImage.width,sh=photoImage.height;if(ar>w/h)sw=photoImage.height*w/h;else sh=photoImage.width/(w/h);ctx.drawImage(photoImage,(photoImage.width-sw)/2,(photoImage.height-sh)/2,sw,sh,x-w/2,y-h/2,w,h);ctx.restore()}drawWishingText();$('download').disabled=false}
 $('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));

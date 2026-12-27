@@ -56,3 +56,9 @@ V14 layout update:
 - Recipient name and recipient position now use the same centered text width and paragraph wrapping.
 - Recipient-position row reserves consistent vertical space even when left blank, preventing the following blessing text from shifting.
 - Sender name and position use the same width and wrapping behavior.
+
+V15 homepage demo update:
+- Replaced the blank Template 1 hero preview with the user's supplied finished wishing-paper image created using KHWishing.
+- Optimized the example as WebP for lighter homepage loading.
+- Updated template collection count from 02 to 04 designs.
+- The uploaded final-result image is used only as the homepage example; editable template assets remain unchanged.

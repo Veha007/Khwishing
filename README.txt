@@ -42,3 +42,9 @@ V11 attribution:
 - Added a small, low-contrast “Made on khwishing.vercel.app” watermark at the bottom of the artwork canvas.
 - Watermark is part of the canvas render, so it appears in downloaded PNGs for both templates.
 - It is intentionally subtle and does not dominate the design.
+
+V13 template collection update:
+- Added two new supplied backgrounds as New Year 2027 - 3 and New Year 2027 - 4.
+- The website now contains four templates total.
+- Both new templates use the centered circular photo aperture and automatic center-square crop.
+- Existing editable Khmer text, optional position fields, PNG export, subtle copyright watermark, Telegram PSD link, and optional KHQR support remain included.

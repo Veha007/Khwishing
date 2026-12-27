@@ -1,6 +1,8 @@
 const templates=[
  {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
- {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}}
+ {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
+ {id:3,name:'New Year 2027 - 3',src:'assets/new-year-2027-3.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
+ {id:4,name:'New Year 2027 - 4',src:'assets/new-year-2027-4.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}}
 ];
 const blessingLines=[
  'សូមបួងសួងដល់គុណបុណ្យព្រះរតនត្រ័យ និងវត្ថុស័ក្តិសិទ្ធិក្នុងលោក',

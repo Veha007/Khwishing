@@ -1,6 +1,6 @@
 const templates=[
- {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.385,w:.245,h:.245,shape:'circle'}},
- {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.385,w:.245,h:.245,shape:'circle'}}
+ {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}},
+ {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.385,w:.218,h:.218,shape:'circle'}}
 ];
 const blessingLines=[
  'សូមបួងសួងដល់គុណបុណ្យព្រះរតនត្រ័យ និងវត្ថុស័ក្តិសិទ្ធិក្នុងលោក',
@@ -14,7 +14,7 @@ const blessingLines=[
  'កុំបីឃ្លៀងឃ្លាតឡើយ ។',
  'សូមគោរពជូនពរពី'
 ];
-let lang='km',chosen=null,photoImage=null,photoFileName='',photoZoom=1,photoPanX=0,photoPanY=0;
+let lang='km',chosen=null,photoImage=null,photoFileName='';
 const $=id=>document.getElementById(id); const canvas=$('previewCanvas'),ctx=canvas.getContext('2d');
 
 const words={
@@ -110,14 +110,11 @@ function drawWishingText(){
  y+=bodyLine*.98;
  if(senderPosition)drawCentered(senderPosition,y,bodySize,'#f7e6c5',500);
 }
-async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,x=p.x*canvas.width,y=p.y*canvas.height,w=p.w*canvas.width,h=p.h*canvas.height;ctx.save();if(p.shape==='circle'){ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.clip()}else{ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,12);ctx.clip()}const ar=photoImage.width/photoImage.height;let sw=photoImage.width,sh=photoImage.height;if(ar>w/h)sw=photoImage.height*w/h;else sh=photoImage.width/(w/h);sw/=photoZoom;sh/=photoZoom;const maxX=Math.max(0,photoImage.width-sw),maxY=Math.max(0,photoImage.height-sh);const sx=maxX/2+photoPanX*maxX/2,sy=maxY/2+photoPanY*maxY/2;ctx.drawImage(photoImage,sx,sy,sw,sh,x-w/2,y-h/2,w,h);ctx.restore()}drawWishingText();$('download').disabled=false}
-$('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;photoZoom=1;photoPanX=0;photoPanY=0;$('photoZoom').value=1;$('photoPanX').value=0;$('photoPanY').value=0;$('cropControls').hidden=false;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});
-$('photoZoom').addEventListener('input',e=>{photoZoom=Number(e.target.value);drawPreview()});
-$('photoPanX').addEventListener('input',e=>{photoPanX=Number(e.target.value);drawPreview()});
-$('photoPanY').addEventListener('input',e=>{photoPanY=Number(e.target.value);drawPreview()});
-$('resetCrop').addEventListener('click',()=>{photoZoom=1;photoPanX=0;photoPanY=0;$('photoZoom').value=1;$('photoPanX').value=0;$('photoPanY').value=0;drawPreview()});['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
+async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,cx=p.x*canvas.width,cy=p.y*canvas.height,d=p.w*canvas.width;ctx.save();ctx.beginPath();ctx.arc(cx,cy,d/2,0,Math.PI*2);ctx.clip();const side=Math.min(photoImage.width,photoImage.height);const sx=(photoImage.width-side)/2,sy=(photoImage.height-side)/2;ctx.drawImage(photoImage,sx,sy,side,side,cx-d/2,cy-d/2,d,d);ctx.restore()}drawWishingText();$('download').disabled=false}
+$('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});
+['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
 $('download').addEventListener('click',()=>{if(!chosen)return;const out=document.createElement('canvas');out.width=canvas.width*1.5;out.height=canvas.height*1.5;const c=out.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(canvas,0,0,out.width,out.height);const a=document.createElement('a');a.download=`KHWishing-New-Year-2027-${chosen.id}.jpg`;a.href=out.toDataURL('image/jpeg',.94);a.click()});
-$('changeTemplate').addEventListener('click',()=>{chosen=null;photoImage=null;$('photo').value='';$('cropControls').hidden=true;$('uploadName').textContent=words[lang].upload;$('recipient').value='';$('recipientPosition').value='';$('sender').value='';$('senderPosition').value='';$('editorLayout').hidden=true;$('empty').hidden=false;renderTemplates();$('templates').scrollIntoView({behavior:'smooth'})});
+$('changeTemplate').addEventListener('click',()=>{chosen=null;photoImage=null;$('photo').value='';$('uploadName').textContent=words[lang].upload;$('recipient').value='';$('recipientPosition').value='';$('sender').value='';$('senderPosition').value='';$('editorLayout').hidden=true;$('empty').hidden=false;renderTemplates();$('templates').scrollIntoView({behavior:'smooth'})});
 
 const supportDialog=$('supportDialog');
 $('openSupport').addEventListener('click',()=>{supportDialog.hidden=false;$('closeSupport').focus();});

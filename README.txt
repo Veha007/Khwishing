@@ -20,3 +20,12 @@ V8 refinements:
 - Rebalanced the header and lower blessing block to use more of the available canvas.
 - Replaced “ព្រមទាំងបុត្រាបុត្រី” with “ព្រមទាំងក្រុមគ្រួសារ”.
 - Node syntax check passed. Visual validation on both templates and actual iPhone is still recommended.
+
+V9 photo-frame correction:
+- Removed manual crop controls as requested.
+- Photo is always clipped to a true circle.
+- Reduced photo diameter to fit inside the gold ring aperture (centered at x=50%, y=38.5%, diameter=21.8% of canvas width).
+- Non-square uploads are center-cropped automatically to a square before being clipped to the circular frame.
+- Upload UI recommends square 1:1 photos for best results.
+- Both templates use the same centered circular frame geometry.
+- Node syntax check passed.

@@ -10,11 +10,11 @@ const blessingLines=[
  'យើងខ្ញុំសូមបួងសួងដល់គុណបុណ្យ ព្រះរតនត្រ័យ កែវទាំងបី វត្ថុស័ក្តិសិទ្ធិក្នុងលោក',
  'និងទេវតាឆ្នាំថ្មី សូមប្រោសព្រំសព្ទសាធុការពរ សិរីសួស្តី ជ័យមង្គលវិបុលសុខ',
  'បវរមហាប្រសើរថ្លៃថ្លាជូនចំពោះ',
- 'ព្រមទាំងបុត្រាបុត្រី សូមបានប្រកបនូវពុទ្ធពរទាំងបួនប្រការគឺ អាយុ វណ្ណៈ សុខៈ ពលៈ',
+ 'ព្រមទាំងក្រុមគ្រួសារ សូមបានប្រកបនូវពុទ្ធពរទាំងបួនប្រការគឺ អាយុ វណ្ណៈ សុខៈ ពលៈ',
  'កុំបីឃ្លៀងឃ្លាតឡើយ ។',
  'សូមគោរពជូនពរពី'
 ];
-let lang='km',chosen=null,photoImage=null,photoFileName='';
+let lang='km',chosen=null,photoImage=null,photoFileName='',photoZoom=1,photoPanX=0,photoPanY=0;
 const $=id=>document.getElementById(id); const canvas=$('previewCanvas'),ctx=canvas.getContext('2d');
 
 const words={
@@ -55,25 +55,21 @@ function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=40
 }
 function drawWishingText(){
  const w=canvas.width,h=canvas.height,max=w*.88;
- // Canvas is exported at 1400px wide and displayed at roughly 590px on mobile.
- // These sizes intentionally render substantially larger than the previous build.
- const headerSize=38, headerLine=53;
- const recipientSize=38, bodyLineFactor=1.48;
- let hy=h*.145;
+ const headerSize=42, headerLine=59;
+ const recipientSize=39;
+ let hy=h*.135;
  hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',600);
- hy=drawParagraph(blessingLines[1],hy+4,headerSize,max,headerLine,'#ffe0a0',600);
- drawCentered(blessingLines[2],hy+headerLine*.12,headerSize*1.05,'#ffd27a',700);
+ hy=drawParagraph(blessingLines[1],hy+5,headerSize,max,headerLine,'#ffe0a0',600);
+ drawCentered(blessingLines[2],hy+headerLine*.12,headerSize*1.08,'#ffd27a',700);
 
- // Recipient details begin below the complete circular portrait frame.
- let y=h*.555;
+ // Recipient block follows the circular portrait.
+ let y=h*.565;
  const recipient=$('recipient').value.trim()||'នាម និងគោត្តនាម';
  drawCentered(recipient,y,recipientSize,'#ffd27a',700);
- y+=recipientSize*1.55;
+ y+=recipientSize*1.48;
  const recipientPosition=$('recipientPosition').value.trim();
- if(recipientPosition){drawCentered(recipientPosition,y,30,'#f7e6c5',500);y+=42;}
+ if(recipientPosition){drawCentered(recipientPosition,y,31,'#f7e6c5',500);y+=42;}
 
- // Main blessing is wrapped without horizontal squeezing. Calculate its
- // required height first, then use a consistent readable size for the block.
  const recipientText=$('recipient').value.trim()||'នាម និងគោត្តនាម';
  const paragraphs=[
   blessingLines[3],
@@ -83,34 +79,45 @@ function drawWishingText(){
   blessingLines[7],
   blessingLines[8]
  ];
- const availableBottom=h*.925;
- let bodySize=29, bodyLine=bodySize*bodyLineFactor, gap=12;
- let measured;
- for(let attempt=0;attempt<4;attempt++){
-  bodyLine=bodySize*bodyLineFactor;
-  measured=paragraphs.map(p=>wrapKhmer(p,max,`400 ${bodySize}px "Kantumruy Pro", sans-serif`));
-  const count=measured.reduce((n,lines)=>n+lines.length,0);
-  const estimated=count*bodyLine+(paragraphs.length-1)*gap+110;
-  if(y+estimated<=availableBottom)break;
-  bodySize-=2;gap=Math.max(7,gap-1);
+ // Allocate the full lower text area rather than leaving a large blank block.
+ const senderName=$('sender').value.trim()||'នាម និងគោត្តនាម';
+ const senderPosition=$('senderPosition').value.trim();
+ const senderBlockHeight=senderPosition?112:70;
+ const bottom=h*.925;
+ let bodySize=32, bodyLine=bodySize*1.52, linesByParagraph=[];
+ for(let attempt=0;attempt<6;attempt++){
+  bodyLine=bodySize*1.52;
+  linesByParagraph=paragraphs.map(p=>wrapKhmer(p,max,`400 ${bodySize}px "Kantumruy Pro", sans-serif`));
+  const lines=linesByParagraph.reduce((n,a)=>n+a.length,0);
+  const contentHeight=lines*bodyLine;
+  const remaining=bottom-(y+contentHeight+senderBlockHeight);
+  if(remaining>=0 && bodySize>=26)break;
+  bodySize-=1;
  }
- bodyLine=bodySize*bodyLineFactor;
+ bodyLine=bodySize*1.52;
+ const totalLines=linesByParagraph.reduce((n,a)=>n+a.length,0);
+ const textHeight=totalLines*bodyLine;
+ const gapCount=paragraphs.length;
+ const availableGap=Math.max(9,(bottom-(y+textHeight+senderBlockHeight))/gapCount);
  paragraphs.forEach((paragraph,i)=>{
   y=drawParagraph(paragraph,y,bodySize,max,bodyLine,'#f7e6c5',400);
-  y+=gap;
+  y+=availableGap;
  });
- y+=5;
+ y+=4;
  drawCentered(blessingLines[9],y,bodySize,'#f7e6c5',500);
- y+=bodyLine*1.05;
- drawCentered($('sender').value.trim()||'នាម និងគោត្តនាម',y,bodySize+3,'#ffd27a',700);
- y+=bodyLine*.95;
- const senderPosition=$('senderPosition').value.trim();
+ y+=bodyLine*1.02;
+ drawCentered(senderName,y,bodySize+4,'#ffd27a',700);
+ y+=bodyLine*.98;
  if(senderPosition)drawCentered(senderPosition,y,bodySize,'#f7e6c5',500);
 }
-async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,x=p.x*canvas.width,y=p.y*canvas.height,w=p.w*canvas.width,h=p.h*canvas.height;ctx.save();if(p.shape==='circle'){ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.clip()}else{ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,12);ctx.clip()}const ar=photoImage.width/photoImage.height;let sw=photoImage.width,sh=photoImage.height;if(ar>w/h)sw=photoImage.height*w/h;else sh=photoImage.width/(w/h);ctx.drawImage(photoImage,(photoImage.width-sw)/2,(photoImage.height-sh)/2,sw,sh,x-w/2,y-h/2,w,h);ctx.restore()}drawWishingText();$('download').disabled=false}
-$('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
+async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,x=p.x*canvas.width,y=p.y*canvas.height,w=p.w*canvas.width,h=p.h*canvas.height;ctx.save();if(p.shape==='circle'){ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.clip()}else{ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,12);ctx.clip()}const ar=photoImage.width/photoImage.height;let sw=photoImage.width,sh=photoImage.height;if(ar>w/h)sw=photoImage.height*w/h;else sh=photoImage.width/(w/h);sw/=photoZoom;sh/=photoZoom;const maxX=Math.max(0,photoImage.width-sw),maxY=Math.max(0,photoImage.height-sh);const sx=maxX/2+photoPanX*maxX/2,sy=maxY/2+photoPanY*maxY/2;ctx.drawImage(photoImage,sx,sy,sw,sh,x-w/2,y-h/2,w,h);ctx.restore()}drawWishingText();$('download').disabled=false}
+$('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;photoZoom=1;photoPanX=0;photoPanY=0;$('photoZoom').value=1;$('photoPanX').value=0;$('photoPanY').value=0;$('cropControls').hidden=false;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});
+$('photoZoom').addEventListener('input',e=>{photoZoom=Number(e.target.value);drawPreview()});
+$('photoPanX').addEventListener('input',e=>{photoPanX=Number(e.target.value);drawPreview()});
+$('photoPanY').addEventListener('input',e=>{photoPanY=Number(e.target.value);drawPreview()});
+$('resetCrop').addEventListener('click',()=>{photoZoom=1;photoPanX=0;photoPanY=0;$('photoZoom').value=1;$('photoPanX').value=0;$('photoPanY').value=0;drawPreview()});['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
 $('download').addEventListener('click',()=>{if(!chosen)return;const out=document.createElement('canvas');out.width=canvas.width*1.5;out.height=canvas.height*1.5;const c=out.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(canvas,0,0,out.width,out.height);const a=document.createElement('a');a.download=`KHWishing-New-Year-2027-${chosen.id}.jpg`;a.href=out.toDataURL('image/jpeg',.94);a.click()});
-$('changeTemplate').addEventListener('click',()=>{chosen=null;photoImage=null;$('photo').value='';$('uploadName').textContent=words[lang].upload;$('recipient').value='';$('recipientPosition').value='';$('sender').value='';$('senderPosition').value='';$('editorLayout').hidden=true;$('empty').hidden=false;renderTemplates();$('templates').scrollIntoView({behavior:'smooth'})});
+$('changeTemplate').addEventListener('click',()=>{chosen=null;photoImage=null;$('photo').value='';$('cropControls').hidden=true;$('uploadName').textContent=words[lang].upload;$('recipient').value='';$('recipientPosition').value='';$('sender').value='';$('senderPosition').value='';$('editorLayout').hidden=true;$('empty').hidden=false;renderTemplates();$('templates').scrollIntoView({behavior:'smooth'})});
 
 const supportDialog=$('supportDialog');
 $('openSupport').addEventListener('click',()=>{supportDialog.hidden=false;$('closeSupport').focus();});

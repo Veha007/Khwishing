@@ -13,3 +13,10 @@ KHWishing v5 — layout audit update
 - Optional Wing Bank KHQR remains separate from free download.
 
 Open index.html in a modern browser. Internet access is needed for Google Fonts.
+
+V8 refinements:
+- Added zoom, horizontal pan, and vertical pan controls for circular portrait crop.
+- The photo remains clipped to a fixed circular frame in preview and JPG export.
+- Rebalanced the header and lower blessing block to use more of the available canvas.
+- Replaced “ព្រមទាំងបុត្រាបុត្រី” with “ព្រមទាំងក្រុមគ្រួសារ”.
+- Node syntax check passed. Visual validation on both templates and actual iPhone is still recommended.

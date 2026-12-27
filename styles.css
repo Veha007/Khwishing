@@ -14,3 +14,16 @@
 .qr-recipient{display:block;font-size:18px;letter-spacing:1px;margin:5px 0 10px}
 .support-dialog>small{display:block;font-size:11px;line-height:1.7;color:#8292a2}
 @media(max-width:520px){.support-dialog{padding:27px 17px 20px}.support-dialog h2{font-size:19px}.khqr-image{width:min(100%,300px)}}
+
+/* v5 audit refinements */
+.preview-paper{padding:8px 0;overflow:hidden}
+.preview-paper canvas{display:block;width:auto;max-width:100%;height:auto;max-height:760px}
+.text-input{font-family:'Kantumruy Pro','DM Sans',sans-serif}
+.field-label{line-height:1.7}
+
+/* v6 footer: creator credit and PSD channel */
+.site-footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px clamp(20px,5vw,72px);border-top:1px solid rgba(20,55,90,.12)}
+.footer-links{display:flex;align-items:flex-end;gap:10px;flex-direction:column;text-align:right;font-size:13px;color:var(--muted,#687789)}
+.footer-links a{color:var(--ink,#15395b);font-weight:650;text-decoration:none}
+.footer-links a:hover{text-decoration:underline}
+@media(max-width:640px){.site-footer{align-items:flex-start;flex-direction:column}.footer-links{align-items:flex-start;text-align:left}}

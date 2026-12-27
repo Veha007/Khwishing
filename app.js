@@ -1,6 +1,6 @@
 const templates=[
- {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.384,w:.255,h:.255,shape:'circle'}},
- {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.384,w:.255,h:.255,shape:'circle'}}
+ {id:1,name:'New Year 2027 - 1',src:'assets/new-year-2027-1.webp',photo:{x:.5,y:.34,w:.205,h:.205,shape:'circle'}},
+ {id:2,name:'New Year 2027 - 2',src:'assets/new-year-2027-2.webp',photo:{x:.5,y:.34,w:.205,h:.205,shape:'circle'}}
 ];
 const blessingLines=[
  'សូមបួងសួងដល់គុណបុណ្យព្រះរតនត្រ័យ និងវត្ថុស័ក្តិសិទ្ធិក្នុងលោក',
@@ -26,20 +26,74 @@ function setLanguage(){document.documentElement.lang=lang;document.querySelector
 $('language').addEventListener('click',()=>{lang=lang==='km'?'en':'km';setLanguage()});
 function renderTemplates(){const grid=$('templateGrid');grid.innerHTML='';templates.forEach(t=>{const b=document.createElement('button');b.className='template-card'+(chosen?.id===t.id?' active':'');b.innerHTML=`<div class="template-image"><img src="${t.src}" alt="${t.name}"><span class="select-mark">${chosen?.id===t.id?'✓':'↗'}</span></div><div class="template-meta"><strong>${t.name}</strong><span>${chosen?.id===t.id?'Selected':'2027 Edition'}</span></div>`;b.addEventListener('click',()=>selectTemplate(t));grid.appendChild(b)})}
 function selectTemplate(t){chosen=t;$('empty').hidden=true;$('editorLayout').hidden=false;$('selectedName').textContent=t.name;renderTemplates();drawPreview();$('editor').scrollIntoView({behavior:'smooth',block:'start'})}
-function drawCentered(text,y,size,color='#ffe0a0',weight=500){if(!text)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${weight} ${size}px \"Kantumruy Pro\", sans-serif`;ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=3;ctx.fillText(text,canvas.width/2,y);ctx.restore()}
-function wrapKhmer(text,maxWidth,font){ctx.font=font;const words=text.split(' '),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
-function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=400){const font=`${weight} ${size}px \"Kantumruy Pro\", sans-serif`,lines=wrapKhmer(text,maxWidth,font);ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=2;lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight));ctx.restore();return y+lines.length*lineHeight}
-function drawWishingText(){const w=canvas.width;let y=canvas.height*.57;const max=w*.82;const fs=Math.max(15,w*.014);const line=fs*1.65;
- y=drawParagraph(blessingLines[0],y,fs,max,line);y=drawParagraph(blessingLines[1],y,fs,max,line);
- y+=line*.25;drawCentered(blessingLines[2],y,fs*1.05,'#ffd27a',600);y+=line*1.2;
- drawCentered($('recipient').value||'នាម និងគោត្តនាម',y,fs*1.25,'#ffd27a',700);y+=line*1.15;
- if($('recipientPosition').value.trim()){drawCentered($('recipientPosition').value,y,fs*.95,'#f7e6c5',500);y+=line}
- y+=line*.35;y=drawParagraph(blessingLines[3],y,fs,max,line);y+=line*.35;
- const main=[blessingLines[4],blessingLines[5],blessingLines[6]+' '+($('recipient').value||'នាម និងគោត្តនាម'),blessingLines[7],blessingLines[8]];
- main.forEach(t=>{y=drawParagraph(t,y,fs*.91,max,line*.98)});
- y+=line*.35;drawCentered(blessingLines[9],y,fs,'#f7e6c5',500);y+=line*1.15;
- drawCentered($('sender').value||'នាម និងគោត្តនាម',y,fs*1.1,'#ffd27a',700);y+=line;
- if($('senderPosition').value.trim())drawCentered($('senderPosition').value,y,fs*.92,'#f7e6c5',500);
+function drawCentered(text,y,size,color='#ffe0a0',weight=500){
+ if(!text)return;
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.24)';ctx.shadowBlur=2;
+ ctx.fillText(text,canvas.width/2,y);ctx.restore();
+}
+function wrapKhmer(text,maxWidth,font){
+ ctx.save();ctx.font=font;
+ const words=String(text).trim().split(/\s+/).filter(Boolean),lines=[];
+ let line='';
+ for(const word of words){
+  const test=line?line+' '+word:word;
+  if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}
+  else line=test;
+ }
+ if(line)lines.push(line);
+ ctx.restore();return lines;
+}
+function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=400){
+ const font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
+ const lines=wrapKhmer(text,maxWidth,font);
+ ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=2;
+ lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight,maxWidth));
+ ctx.restore();return y+lines.length*lineHeight;
+}
+function drawWishingText(){
+ const w=canvas.width,h=canvas.height;
+ const max=w*.84;
+ const headerSize=Math.max(17,w*.0152), headerLine=headerSize*1.48;
+ const bodySize=Math.max(15,w*.0135), bodyLine=bodySize*1.48;
+ // Header: above the portrait frame, exactly as requested.
+ let hy=h*.105;
+ hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',500);
+ hy=drawParagraph(blessingLines[1],hy+headerLine*.08,headerSize,max,headerLine,'#ffe0a0',500);
+ drawCentered(blessingLines[2],hy+headerLine*.12,headerSize*1.05,'#ffd27a',600);
+
+ // Name and optional title sit directly beneath the portrait frame.
+ let y=h*.475;
+ const recipient=$('recipient').value.trim()||'នាម និងគោត្តនាម';
+ drawCentered(recipient,y,bodySize*1.22,'#ffd27a',700);
+ y+=bodyLine*1.12;
+ const recipientPosition=$('recipientPosition').value.trim();
+ if(recipientPosition){drawCentered(recipientPosition,y,bodySize*.96,'#f7e6c5',500);y+=bodyLine;}
+ y+=bodyLine*.22;
+
+ // Body text uses a controlled line-height and a slightly smaller size
+ // so the complete Khmer blessing remains inside the printable artwork.
+ const body=[
+  blessingLines[3],
+  blessingLines[4],
+  blessingLines[5],
+  blessingLines[6]+' '+recipient,
+  blessingLines[7],
+  blessingLines[8]
+ ];
+ body.forEach((paragraph,i)=>{
+  y=drawParagraph(paragraph,y,bodySize,max,bodyLine,'#f7e6c5',400);
+  y+=bodyLine*(i===0?0.25:0.08);
+ });
+ y+=bodyLine*.12;
+ drawCentered(blessingLines[9],y,bodySize,'#f7e6c5',500);
+ y+=bodyLine*1.05;
+ drawCentered($('sender').value.trim()||'នាម និងគោត្តនាម',y,bodySize*1.12,'#ffd27a',700);
+ y+=bodyLine*.98;
+ const senderPosition=$('senderPosition').value.trim();
+ if(senderPosition)drawCentered(senderPosition,y,bodySize*.96,'#f7e6c5',500);
 }
 async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,x=p.x*canvas.width,y=p.y*canvas.height,w=p.w*canvas.width,h=p.h*canvas.height;ctx.save();if(p.shape==='circle'){ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.clip()}else{ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,12);ctx.clip()}const ar=photoImage.width/photoImage.height;let sw=photoImage.width,sh=photoImage.height;if(ar>w/h)sw=photoImage.height*w/h;else sh=photoImage.width/(w/h);ctx.drawImage(photoImage,(photoImage.width-sw)/2,(photoImage.height-sh)/2,sw,sh,x-w/2,y-h/2,w,h);ctx.restore()}drawWishingText();$('download').disabled=false}
 $('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;photoFileName=f.name;$('uploadName').textContent=f.name;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photoImage=im;drawPreview();URL.revokeObjectURL(url)};im.src=url});['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));

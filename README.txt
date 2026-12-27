@@ -48,3 +48,11 @@ V13 template collection update:
 - The website now contains four templates total.
 - Both new templates use the centered circular photo aperture and automatic center-square crop.
 - Existing editable Khmer text, optional position fields, PNG export, subtle copyright watermark, Telegram PSD link, and optional KHQR support remain included.
+
+V14 layout update:
+- Replaced Template 1 background with the user's revised artwork.
+- Added shared large Khmer headline “សួស្ដី​ឆ្នាំ​ថ្មី​ ឆ្នាំ​សកល​ ២០២៧” at the same normalized position on all four templates.
+- Shifted the formal blessing slightly lower to accommodate the headline.
+- Recipient name and recipient position now use the same centered text width and paragraph wrapping.
+- Recipient-position row reserves consistent vertical space even when left blank, preventing the following blessing text from shifting.
+- Sender name and position use the same width and wrapping behavior.

@@ -57,20 +57,27 @@ function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=40
 }
 function drawWishingText(){
  const w=canvas.width,h=canvas.height,max=w*.88;
- const headerSize=42, headerLine=59;
+ const titleSize=52, headerSize=34, headerLine=46;
  const recipientSize=39;
- let hy=h*.135;
- hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',600);
- hy=drawParagraph(blessingLines[1],hy+5,headerSize,max,headerLine,'#ffe0a0',600);
- drawCentered(blessingLines[2],hy+headerLine*.12,headerSize*1.08,'#ffd27a',700);
 
- // Recipient block follows the circular portrait.
+ // A shared headline position across all four designs, in the clear space above the portrait.
+ drawParagraph('សួស្ដី​ឆ្នាំ​ថ្មី​ ឆ្នាំ​សកល​ ២០២៧',h*.112, titleSize,w*.94,62,'#ffd27a',700);
+
+ // Keep the original formal blessing below the new headline and above the photo frame.
+ let hy=h*.165;
+ hy=drawParagraph(blessingLines[0],hy,headerSize,max,headerLine,'#ffe0a0',600);
+ hy=drawParagraph(blessingLines[1],hy+3,headerSize,max,headerLine,'#ffe0a0',600);
+ drawCentered(blessingLines[2],hy+headerLine*.10,headerSize*1.04,'#ffd27a',700);
+
+ // Recipient name and position share the same centered text area and consistent spacing.
  let y=h*.565;
  const recipient=$('recipient').value.trim()||'នាម និងគោត្តនាម';
- drawCentered(recipient,y,recipientSize,'#ffd27a',700);
- y+=recipientSize*1.48;
+ drawParagraph(recipient,y,recipientSize,max,48,'#ffd27a',700);
+ y+=60;
  const recipientPosition=$('recipientPosition').value.trim();
- if(recipientPosition){drawCentered(recipientPosition,y,31,'#f7e6c5',500);y+=42;}
+ if(recipientPosition)drawParagraph(recipientPosition,y,31,max,43,'#f7e6c5',500);
+ // Reserve the same row whether a position is entered or not, so later text never jumps.
+ y+=52;
 
  const recipientText=$('recipient').value.trim()||'នាម និងគោត្តនាម';
  const paragraphs=[
@@ -81,19 +88,18 @@ function drawWishingText(){
   blessingLines[7],
   blessingLines[8]
  ];
- // Allocate the full lower text area rather than leaving a large blank block.
  const senderName=$('sender').value.trim()||'នាម និងគោត្តនាម';
  const senderPosition=$('senderPosition').value.trim();
- const senderBlockHeight=senderPosition?112:70;
+ const senderBlockHeight=senderPosition?116:72;
  const bottom=h*.925;
  let bodySize=32, bodyLine=bodySize*1.52, linesByParagraph=[];
- for(let attempt=0;attempt<6;attempt++){
+ for(let attempt=0;attempt<7;attempt++){
   bodyLine=bodySize*1.52;
   linesByParagraph=paragraphs.map(p=>wrapKhmer(p,max,`400 ${bodySize}px "Kantumruy Pro", sans-serif`));
   const lines=linesByParagraph.reduce((n,a)=>n+a.length,0);
   const contentHeight=lines*bodyLine;
   const remaining=bottom-(y+contentHeight+senderBlockHeight);
-  if(remaining>=0 && bodySize>=26)break;
+  if(remaining>=0 && bodySize>=25)break;
   bodySize-=1;
  }
  bodyLine=bodySize*1.52;
@@ -101,16 +107,16 @@ function drawWishingText(){
  const textHeight=totalLines*bodyLine;
  const gapCount=paragraphs.length;
  const availableGap=Math.max(9,(bottom-(y+textHeight+senderBlockHeight))/gapCount);
- paragraphs.forEach((paragraph,i)=>{
+ paragraphs.forEach(paragraph=>{
   y=drawParagraph(paragraph,y,bodySize,max,bodyLine,'#f7e6c5',400);
   y+=availableGap;
  });
  y+=4;
- drawCentered(blessingLines[9],y,bodySize,'#f7e6c5',500);
+ drawParagraph(blessingLines[9],y,bodySize,max,bodyLine,'#f7e6c5',500);
  y+=bodyLine*1.02;
- drawCentered(senderName,y,bodySize+4,'#ffd27a',700);
+ drawParagraph(senderName,y,bodySize+4,max,bodyLine,'#ffd27a',700);
  y+=bodyLine*.98;
- if(senderPosition)drawCentered(senderPosition,y,bodySize,'#f7e6c5',500);
+ if(senderPosition)drawParagraph(senderPosition,y,bodySize,max,bodyLine,'#f7e6c5',500);
 
  // Subtle attribution embedded in every exported artwork.
  ctx.save();

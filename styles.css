@@ -29,3 +29,68 @@
 @media(max-width:640px){.site-footer{align-items:flex-start;flex-direction:column}.footer-links{align-items:flex-start;text-align:left}}
 
 
+
+
+/* V17 desktop editor: keep the complete form in one left-hand column. */
+.editor-layout{
+  display:grid;
+  grid-template-columns:minmax(320px, 0.82fr) minmax(0, 1.18fr);
+  gap:28px;
+  align-items:start;
+  width:100%;
+}
+.editor-layout[hidden]{display:none!important}
+.controls{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+}
+.controls .form-field{display:block;width:100%;min-width:0;margin:0 0 16px}
+.controls .field-label{
+  display:block;
+  width:100%;
+  margin:0 0 8px;
+  line-height:1.55;
+  text-align:left;
+}
+.controls .text-input{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:0;
+}
+.controls .upload-box{width:100%;box-sizing:border-box}
+.controls .privacy{margin:4px 0 16px}
+.controls .download{display:flex;align-items:center;justify-content:center;gap:12px}
+.preview-area{min-width:0;overflow:hidden}
+.preview-paper{
+  width:100%;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 0;
+  box-sizing:border-box;
+}
+.preview-paper canvas{
+  display:block;
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height: min(78vh, 900px);
+  object-fit:contain;
+  margin:0 auto;
+}
+@media(min-width:801px){
+  .editor-section{padding-left:max(5vw,32px);padding-right:max(5vw,32px)}
+  .editor-layout{gap:32px}
+  .controls,.preview-area{padding:24px}
+}
+@media(max-width:800px){
+  .editor-layout{grid-template-columns:minmax(0,1fr);gap:20px}
+  .controls,.preview-area{width:100%;box-sizing:border-box}
+  .preview-paper canvas{max-height: min(72vh, 650px);max-width:100%}
+}

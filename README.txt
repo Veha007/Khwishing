@@ -69,3 +69,10 @@ V16 desktop text-rendering fix:
 - Added a final measured-width guard so no line can exceed its text column and be clipped at the canvas edge.
 - Kept centered alignment and native export canvas dimensions unchanged.
 - Increased preview max-height to 900px and centered the canvas in its preview column for easier desktop inspection.
+
+V17 desktop layout correction:
+- Fixed malformed editor HTML: recipient and sender fields had been placed outside the .controls panel because its closing div appeared too early.
+- All labels and their inputs now live together inside the left form column, each in a full-width .form-field wrapper.
+- Added explicit box-sizing, width, min-width and alignment rules so labels sit directly above their corresponding inputs.
+- Preview canvas is centered in its own right column and constrained by both available width and viewport height without stretching.
+- Kept the existing mobile breakpoint and one-column mobile layout.

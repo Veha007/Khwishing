@@ -90,3 +90,8 @@ V19 critical centering fix:
 - Each rendered line now uses measureText() to calculate its own exact left coordinate: (canvas.width - measuredLineWidth) / 2.
 - Applied the same explicit centering to the title and watermark.
 - This directly addresses the desktop screenshot where every line started at the canvas midpoint and extended to the right, despite the intended center alignment.
+
+V20 favicon:
+- Added the supplied KHWishing icon as favicon.png and favicon.ico.
+- Added apple-touch-icon.png for iOS home-screen bookmarks.
+- Linked all icons in the HTML document head. Vercel serves these static root files directly.

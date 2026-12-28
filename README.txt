@@ -84,3 +84,9 @@ V18 canvas alignment and export correction:
 - Headline uses the same safe text column.
 - PNG export redraws from current input values immediately before encoding, keeping preview and exported PNG synchronized.
 - Preview canvas now displays the complete artwork without max-height clipping or overflow cropping.
+
+V19 critical centering fix:
+- Removed reliance on CanvasRenderingContext2D.textAlign='center' for all Khmer artwork text.
+- Each rendered line now uses measureText() to calculate its own exact left coordinate: (canvas.width - measuredLineWidth) / 2.
+- Applied the same explicit centering to the title and watermark.
+- This directly addresses the desktop screenshot where every line started at the canvas midpoint and extended to the right, despite the intended center alignment.

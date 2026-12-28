@@ -32,11 +32,14 @@ function drawCentered(text,y,size,color='#ffe0a0',weight=500){
  if(!text)return;
  ctx.save();
  ctx.direction='ltr';
- ctx.textAlign='center';
+ ctx.textAlign='left';
  ctx.textBaseline='middle';
  ctx.font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
  ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=1.5;
- ctx.fillText(text,canvas.width/2,y);ctx.restore();
+ // Calculate the left edge explicitly. This avoids browser-specific canvas
+ // textAlign behavior with Khmer shaping and keeps every title centered.
+ const measured=ctx.measureText(text).width;
+ ctx.fillText(text,(canvas.width-measured)/2,y);ctx.restore();
 }
 function wrapKhmer(text,maxWidth,font){
  ctx.save();ctx.font=font;
@@ -101,11 +104,18 @@ function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=40
  const lines=wrapKhmer(text,maxWidth,font);
  ctx.save();
  ctx.direction='ltr';
- ctx.textAlign='center';
+ ctx.textAlign='left';
  ctx.textBaseline='middle';
  ctx.font=font;
  ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=1;
- lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight));
+ // Explicit per-line centering: measure each Khmer line and calculate its x.
+ // Do not depend on ctx.textAlign='center', which was rendering as left aligned
+ // in the affected desktop browsers.
+ lines.forEach((line,i)=>{
+  const lineWidth=ctx.measureText(line).width;
+  const x=(canvas.width-lineWidth)/2;
+  ctx.fillText(line,x,y+i*lineHeight);
+ });
  ctx.restore();return y+lines.length*lineHeight;
 }
 function drawWishingText(){
@@ -116,7 +126,7 @@ function drawWishingText(){
  ctx.shadowBlur=0;
  ctx.shadowColor='transparent';
  ctx.direction='ltr';
- ctx.textAlign='center';
+ ctx.textAlign='left';
  ctx.textBaseline='middle';
  const w=canvas.width,h=canvas.height,max=w*.76;
  const titleSize=52, headerSize=34, headerLine=46;
@@ -184,10 +194,11 @@ function drawWishingText(){
  ctx.save();
  ctx.globalAlpha=0.48;
  ctx.font='400 18px "DM Sans", sans-serif';
- ctx.textAlign='center';
+ ctx.textAlign='left';
  ctx.textBaseline='bottom';
  ctx.fillStyle='#d9e4ef';
- ctx.fillText('Made on khwishing.vercel.app',w/2,h-18);
+ const mark='Made on khwishing.vercel.app';
+ ctx.fillText(mark,(w-ctx.measureText(mark).width)/2,h-18);
  ctx.restore();
 }
 async function drawPreview(){if(!chosen)return;$('download').disabled=true;await document.fonts.ready;const bg=new Image();bg.src=chosen.src;await new Promise((res,rej)=>{bg.onload=res;bg.onerror=rej});const scale=1400/bg.width;canvas.width=Math.round(bg.width*scale);canvas.height=Math.round(bg.height*scale);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bg,0,0,canvas.width,canvas.height);if(photoImage){const p=chosen.photo,cx=p.x*canvas.width,cy=p.y*canvas.height,d=p.w*canvas.width;ctx.save();ctx.beginPath();ctx.arc(cx,cy,d/2,0,Math.PI*2);ctx.clip();const side=Math.min(photoImage.width,photoImage.height);const sx=(photoImage.width-side)/2,sy=(photoImage.height-side)/2;ctx.drawImage(photoImage,sx,sy,side,side,cx-d/2,cy-d/2,d,d);ctx.restore()}drawWishingText();$('download').disabled=false}

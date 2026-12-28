@@ -62,3 +62,10 @@ V15 homepage demo update:
 - Optimized the example as WebP for lighter homepage loading.
 - Updated template collection count from 02 to 04 designs.
 - The uploaded final-result image is used only as the homepage example; editable template assets remain unchanged.
+
+V16 desktop text-rendering fix:
+- Replaced whitespace-only Khmer line wrapping with Intl.Segmenter-based Khmer word/grapheme wrapping.
+- Long Khmer tokens are safely broken at grapheme boundaries when required.
+- Added a final measured-width guard so no line can exceed its text column and be clipped at the canvas edge.
+- Kept centered alignment and native export canvas dimensions unchanged.
+- Increased preview max-height to 900px and centered the canvas in its preview column for easier desktop inspection.

@@ -37,15 +37,61 @@ function drawCentered(text,y,size,color='#ffe0a0',weight=500){
 }
 function wrapKhmer(text,maxWidth,font){
  ctx.save();ctx.font=font;
- const words=String(text).trim().split(/\s+/).filter(Boolean),lines=[];
+ const source=String(text??'').replace(/\s+/g,' ').trim();
+ if(!source){ctx.restore();return [];}
+ const graphemeSegmenter=typeof Intl!=='undefined'&&Intl.Segmenter
+  ?new Intl.Segmenter('km',{granularity:'grapheme'}):null;
+ const wordSegmenter=typeof Intl!=='undefined'&&Intl.Segmenter
+  ?new Intl.Segmenter('km',{granularity:'word'}):null;
+ const splitGraphemes=value=>graphemeSegmenter
+  ?Array.from(graphemeSegmenter.segment(value),part=>part.segment)
+  :Array.from(value);
+ const tokens=wordSegmenter
+  ?Array.from(wordSegmenter.segment(source),part=>part.segment)
+  :source.split(/(\s+)/).filter(Boolean);
+ const lines=[];
  let line='';
- for(const word of words){
-  const test=line?line+' '+word:word;
-  if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}
-  else line=test;
+ const pushLongToken=(token)=>{
+  let fragment='';
+  for(const grapheme of splitGraphemes(token)){
+   const candidate=fragment+grapheme;
+   if(fragment&&ctx.measureText(candidate).width>maxWidth){
+    lines.push(fragment.trimEnd());
+    fragment=grapheme.trimStart();
+   }else fragment=candidate;
+  }
+  return fragment;
+ };
+ for(const token of tokens){
+  const candidate=line+token;
+  if(!line||ctx.measureText(candidate).width<=maxWidth){
+   line=candidate;
+   continue;
+  }
+  if(line.trim())lines.push(line.trimEnd());
+  line='';
+  const cleanToken=token.trimStart();
+  if(ctx.measureText(cleanToken).width<=maxWidth){
+   line=cleanToken;
+  }else{
+   line=pushLongToken(cleanToken);
+  }
  }
- if(line)lines.push(line);
- ctx.restore();return lines;
+ if(line.trim())lines.push(line.trimEnd());
+ // Final safety check: no rendered line may exceed the canvas text column.
+ const safeLines=[];
+ for(const item of lines){
+  if(ctx.measureText(item).width<=maxWidth){safeLines.push(item);continue;}
+  let fragment='';
+  for(const grapheme of splitGraphemes(item)){
+   if(fragment&&ctx.measureText(fragment+grapheme).width>maxWidth){
+    safeLines.push(fragment.trimEnd());fragment=grapheme.trimStart();
+   }else fragment+=grapheme;
+  }
+  if(fragment.trim())safeLines.push(fragment.trimEnd());
+ }
+ ctx.restore();
+ return safeLines;
 }
 function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=400){
  const font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;

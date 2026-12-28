@@ -76,3 +76,11 @@ V17 desktop layout correction:
 - Added explicit box-sizing, width, min-width and alignment rules so labels sit directly above their corresponding inputs.
 - Preview canvas is centered in its own right column and constrained by both available width and viewport height without stretching.
 - Kept the existing mobile breakpoint and one-column mobile layout.
+
+V18 canvas alignment and export correction:
+- Canvas drawing state is reset before each artwork render.
+- Explicit LTR text direction and centered text alignment are applied to all centered text drawing calls.
+- Text is constrained to 76% of canvas width to keep it in the safe central area, away from decorative side borders.
+- Headline uses the same safe text column.
+- PNG export redraws from current input values immediately before encoding, keeping preview and exported PNG synchronized.
+- Preview canvas now displays the complete artwork without max-height clipping or overflow cropping.

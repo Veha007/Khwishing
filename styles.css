@@ -94,3 +94,19 @@
   .controls,.preview-area{width:100%;box-sizing:border-box}
   .preview-paper canvas{max-height: min(72vh, 650px);max-width:100%}
 }
+
+/* V18: preview is the exact full artwork, never a clipped viewport crop. */
+.preview-area{overflow:visible}
+.preview-paper{overflow:visible;min-height:0;height:auto}
+.preview-paper canvas{
+  display:block;
+  width:min(100%, 560px);
+  max-width:100%;
+  max-height:none;
+  height:auto;
+  object-fit:contain;
+  margin:0 auto;
+}
+@media(max-width:800px){
+  .preview-paper canvas{width:min(100%, 560px);max-height:none}
+}

@@ -30,7 +30,10 @@ function renderTemplates(){const grid=$('templateGrid');grid.innerHTML='';templa
 function selectTemplate(t){chosen=t;$('empty').hidden=true;$('editorLayout').hidden=false;$('selectedName').textContent=t.name;renderTemplates();drawPreview();$('editor').scrollIntoView({behavior:'smooth',block:'start'})}
 function drawCentered(text,y,size,color='#ffe0a0',weight=500){
  if(!text)return;
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.save();
+ ctx.direction='ltr';
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
  ctx.font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
  ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.20)';ctx.shadowBlur=1.5;
  ctx.fillText(text,canvas.width/2,y);ctx.restore();
@@ -96,18 +99,31 @@ function wrapKhmer(text,maxWidth,font){
 function drawParagraph(text,y,size,maxWidth,lineHeight,color='#f7e6c5',weight=400){
  const font=`${weight} ${size}px "Kantumruy Pro", sans-serif`;
  const lines=wrapKhmer(text,maxWidth,font);
- ctx.save();ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.save();
+ ctx.direction='ltr';
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ ctx.font=font;
  ctx.fillStyle=color;ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=1;
  lines.forEach((line,i)=>ctx.fillText(line,canvas.width/2,y+i*lineHeight));
  ctx.restore();return y+lines.length*lineHeight;
 }
 function drawWishingText(){
- const w=canvas.width,h=canvas.height,max=w*.88;
+ // Reset all canvas drawing state before laying out text. This prevents a stale
+ // alignment/direction/transform from a prior draw affecting the preview or PNG.
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.globalAlpha=1;
+ ctx.shadowBlur=0;
+ ctx.shadowColor='transparent';
+ ctx.direction='ltr';
+ ctx.textAlign='center';
+ ctx.textBaseline='middle';
+ const w=canvas.width,h=canvas.height,max=w*.76;
  const titleSize=52, headerSize=34, headerLine=46;
  const recipientSize=39;
 
  // A shared headline position across all four designs, in the clear space above the portrait.
- drawParagraph('សួស្ដី​ឆ្នាំ​ថ្មី​ ឆ្នាំ​សកល​ ២០២៧',h*.112, titleSize,w*.94,62,'#ffd27a',700);
+ drawParagraph('សួស្ដី​ឆ្នាំ​ថ្មី​ ឆ្នាំ​សកល​ ២០២៧',h*.112, titleSize,max,62,'#ffd27a',700);
 
  // Keep the original formal blessing below the new headline and above the photo frame.
  let hy=h*.165;
@@ -179,6 +195,9 @@ $('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.t
 ['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
 $('download').addEventListener('click',async()=>{
  if(!chosen||!canvas.width||!canvas.height)return;
+ // Re-render from the current inputs immediately before export; the PNG and preview
+ // therefore use the exact same freshly reset drawing state.
+ await drawPreview();
  const button=$('download');
  const originalLabel=button.innerHTML;
  button.disabled=true;

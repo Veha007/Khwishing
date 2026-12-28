@@ -95,3 +95,5 @@ V20 favicon:
 - Added the supplied KHWishing icon as favicon.png and favicon.ico.
 - Added apple-touch-icon.png for iOS home-screen bookmarks.
 - Linked all icons in the HTML document head. Vercel serves these static root files directly.
+
+V21 wording update: Changed the Khmer donation/support phrase to “សម្រាប់​បងប្អូន​ចង់​ប៉ាវ​កាហ្វេខ្ញុំ!” in both the default HTML content and JavaScript language dictionary.

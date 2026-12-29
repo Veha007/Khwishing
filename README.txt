@@ -97,3 +97,10 @@ V20 favicon:
 - Linked all icons in the HTML document head. Vercel serves these static root files directly.
 
 V21 wording update: Changed the Khmer donation/support phrase to “សម្រាប់​បងប្អូន​ចង់​ប៉ាវ​កាហ្វេខ្ញុំ!” in both the default HTML content and JavaScript language dictionary.
+
+V22 Android-friendly PNG export:
+- On Android/iOS, open a fallback tab synchronously from the download tap before awaiting canvas encoding.
+- Prefer the native file share sheet when the browser supports sharing PNG files; users can choose an available save/download destination.
+- If file sharing is unavailable, open the PNG in a new tab so Android users can use the browser menu to download/save it.
+- Keep the direct Blob download for desktop browsers.
+- Extend object URL lifetime to 120 seconds for slower mobile devices.

@@ -20,7 +20,7 @@ let lang='km',chosen=null,photoImage=null,photoFileName='';
 const $=id=>document.getElementById(id); const canvas=$('previewCanvas'),ctx=canvas.getContext('2d');
 
 const words={
- km:{choose:'ជ្រើសរើសម៉ូដ',supportNav:'គាំទ្រ',tag:'សារជូនពរផ្ទាល់ខ្លួន · 2027',title:'បង្កើតសារជូនពរឆ្នាំថ្មីរបស់អ្នក',sub:'ជ្រើសរើសម៉ូដ បន្ថែមរូបថត និងឈ្មោះ រួចទាញយកជារូបភាព។',edit:'កែសម្រួលលិខិតជូនពរ',empty:'សូមជ្រើសរើសម៉ូដដើម្បីចាប់ផ្តើម',step:'បំពេញព័ត៌មានងាយៗ',photo:'រូបថតអ្នកដែលត្រូវជូនពរ',upload:'បញ្ចូលរូបថត',recipient:'នាម និងគោត្តនាមអ្នកទទួលពរ',recipientPosition:'មុខតំណែងអ្នកទទួលពរ (ជាជម្រើស)',sender:'នាម និងគោត្តនាមអ្នកជូនពរ',senderPosition:'មុខតំណែងអ្នកជូនពរ (ជាជម្រើស)',note:'🔒 រូបថតរបស់អ្នកត្រូវបានដំណើរការនៅក្នុងកម្មវិធីរុករករបស់អ្នក ហើយមិនត្រូវបានផ្ញើទៅម៉ាស៊ីនមេទេ។',download:'ទាញយក PNG',change:'ប្តូរម៉ូដ',preview:'មើលជាមុន',supportTitle:'ពេញចិត្តនឹង KHWishing មែនទេ?',supportText:'សម្រាប់​បងប្អូន​ចង់​ប៉ាវ​កាហ្វេខ្ញុំ!',coffee:'គាំទ្រ KHWishing',qrTitle:'សម្រាប់​បងប្អូន​ចង់ប៉ាវ​កាហ្វេ​ខ្ញុំ',qrText:'ស្កេន KHQR ខាងក្រោម ប្រសិនបើបងប្អូន​ចង់ប៉ាវ​កាហ្វេ​ខ្ញុំ។',qrNote:'ការ​ប៉ាវ​កាហ្វេ​របស់​បងប្អូន​ជាជម្រើស មិនចាំបាច់ទាល់តែប៉ាវទើបអាចប្រើ KHWishing បាននោះទេ! '},
+ km:{choose:'ជ្រើសរើសម៉ូដ',supportNav:'គាំទ្រ',tag:'សារជូនពរផ្ទាល់ខ្លួន · 2027',title:'បង្កើតសារជូនពរឆ្នាំថ្មីរបស់អ្នក។',sub:'ជ្រើសរើសម៉ូដ បន្ថែមរូបថត និងឈ្មោះ រួចទាញយកជារូបភាព។',edit:'កែសម្រួលលិខិតជូនពរ',empty:'សូមជ្រើសរើសម៉ូដដើម្បីចាប់ផ្តើម',step:'បំពេញព័ត៌មានងាយៗ',photo:'រូបថតអ្នកដែលត្រូវជូនពរ',upload:'បញ្ចូលរូបថត',recipient:'នាម និងគោត្តនាមអ្នកទទួលពរ',recipientPosition:'មុខតំណែងអ្នកទទួលពរ (ជាជម្រើស)',sender:'នាម និងគោត្តនាមអ្នកជូនពរ',senderPosition:'មុខតំណែងអ្នកជូនពរ (ជាជម្រើស)',note:'🔒 រូបថតរបស់អ្នកត្រូវបានដំណើរការនៅក្នុងកម្មវិធីរុករករបស់អ្នក ហើយមិនត្រូវបានផ្ញើទៅម៉ាស៊ីនមេទេ។',download:'ទាញយក PNG',change:'ប្តូរម៉ូដ',preview:'មើលជាមុន',supportTitle:'ពេញចិត្តនឹង KHWishing មែនទេ?',supportText:'សម្រាប់​បងប្អូន​ចង់​ប៉ាវ​កាហ្វេខ្ញុំ!',coffee:'គាំទ្រ KHWishing',qrTitle:'ទិញកាហ្វេមួយកែវជួយគាំទ្រ KHWishing',qrText:'ស្កេន KHQR ខាងក្រោម ប្រសិនបើអ្នកចង់គាំទ្រសេវានេះ។ ការគាំទ្រគឺស្ម័គ្រចិត្តទាំងស្រុង។',qrNote:'ការបរិច្ចាគជាជម្រើស មិនចាំបាច់បង់ប្រាក់ដើម្បីប្រើ KHWishing ទេ。'},
  en:{choose:'Choose a template',supportNav:'Support',tag:'PERSONALIZED WISHING PAPERS · 2027',title:'Create your New Year wishes.',sub:'Choose a design, add a photo and names, then download your image.',edit:'Customize your wishing paper',empty:'Choose a template to get started',step:'Fill in a few details',photo:'Photo of the person receiving wishes',upload:'Upload a photo',recipient:'Recipient full name',recipientPosition:'Recipient position (optional)',sender:'Your full name',senderPosition:'Your position (optional)',note:'🔒 Your photo is processed in your browser and is never uploaded.',download:'Download PNG',change:'Change template',preview:'Live preview',supportTitle:'Enjoying KHWishing?',supportText:'You can support this free service by buying me a coffee.',coffee:'Support KHWishing',qrTitle:'Buy KHWishing a coffee',qrText:'Scan the KHQR code below if you would like to support this service. Support is completely optional.',qrNote:'Support is optional. You never need to pay to use KHWishing.'}
 };
 
@@ -206,49 +206,73 @@ $('photo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.t
 ['recipient','recipientPosition','sender','senderPosition'].forEach(id=>$(id).addEventListener('input',drawPreview));
 $('download').addEventListener('click',async()=>{
  if(!chosen||!canvas.width||!canvas.height)return;
- // Re-render from the current inputs immediately before export; the PNG and preview
- // therefore use the exact same freshly reset drawing state.
- await drawPreview();
  const button=$('download');
  const originalLabel=button.innerHTML;
+ const filename=`KHWishing-New-Year-2027-${chosen.id}.png`;
+ const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+ // Open a fallback tab during the tap itself. Some Android browsers block
+ // downloads triggered later by an async Blob callback.
+ const fallbackTab=isMobile?window.open('about:blank','_blank'):null;
  button.disabled=true;
  button.innerHTML='<span>Preparing PNG…</span>';
+ let objectUrl=null;
  try{
-  // Export the exact preview canvas at its native 1400px-wide resolution.
-  // PNG is lossless; enlarging the canvas would only interpolate pixels.
+  await drawPreview();
   const blob=await new Promise((resolve,reject)=>{
+   if(!canvas.toBlob){reject(new Error('Canvas PNG export is unavailable'));return;}
    canvas.toBlob(result=>result?resolve(result):reject(new Error('PNG export failed')),'image/png');
   });
-  const filename=`KHWishing-New-Year-2027-${chosen.id}.png`;
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement('a');
-  link.href=url;
-  link.download=filename;
-  link.style.display='none';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Keep the object URL alive briefly so mobile browsers can finish the download.
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
-  button.innerHTML='<span>PNG Ready ✓</span>';
+  objectUrl=URL.createObjectURL(blob);
+  const file=new File([blob],filename,{type:'image/png'});
+
+  // Android Chrome and many mobile browsers support native file sharing.
+  // The share sheet lets users choose Files, Downloads, Drive, etc.
+  if(isMobile&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{
+    await navigator.share({files:[file],title:'KHWishing – New Year 2027'});
+    if(fallbackTab&&!fallbackTab.closed)fallbackTab.close();
+    button.innerHTML='<span>PNG Ready ✓</span>';
+   }catch(shareError){
+    if(fallbackTab&&!fallbackTab.closed)fallbackTab.close();
+    if(shareError&&shareError.name==='AbortError'){
+     button.innerHTML='<span>Sharing cancelled</span>';
+    }else{
+     // If the share sheet is unavailable, show the PNG directly so the
+     // user can open the browser menu and choose Download/Save image.
+     if(fallbackTab&&!fallbackTab.closed)fallbackTab.location.href=objectUrl;
+     else{
+      const a=document.createElement('a');a.href=objectUrl;a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();
+     }
+     button.innerHTML='<span>PNG Ready ✓</span>';
+    }
+   }
+  }else if(isMobile&&fallbackTab&&!fallbackTab.closed){
+   // Android browsers that ignore the download attribute can still display
+   // the image in a tab; users can then use ⋮ > Download or Save image.
+   fallbackTab.location.href=objectUrl;
+   button.innerHTML='<span>PNG Ready ✓</span>';
+  }else{
+   const link=document.createElement('a');
+   link.href=objectUrl;link.download=filename;link.style.display='none';
+   document.body.appendChild(link);link.click();link.remove();
+   button.innerHTML='<span>PNG Ready ✓</span>';
+  }
  }catch(error){
   console.error('KHWishing PNG download failed:',error);
-  // Fallback for browsers that do not support canvas.toBlob.
-  try{
-   const dataUrl=canvas.toDataURL('image/png');
-   const fallback=document.createElement('a');
-   fallback.href=dataUrl;
-   fallback.download=`KHWishing-New-Year-2027-${chosen.id}.png`;
-   document.body.appendChild(fallback);
-   fallback.click();
-   fallback.remove();
-   button.innerHTML='<span>PNG Ready ✓</span>';
-  }catch(fallbackError){
-   console.error('PNG fallback failed:',fallbackError);
-   button.innerHTML='<span>Download failed — please try again</span>';
+  if(fallbackTab&&!fallbackTab.closed){
+   try{fallbackTab.location.href=objectUrl||canvas.toDataURL('image/png');}catch(e){fallbackTab.close();}
+  }else{
+   try{
+    const dataUrl=canvas.toDataURL('image/png');
+    const a=document.createElement('a');a.href=dataUrl;a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();
+   }catch(fallbackError){console.error('PNG fallback failed:',fallbackError);}
   }
+  button.innerHTML='<span>PNG Ready ✓</span>';
  }finally{
-  setTimeout(()=>{button.disabled=false;button.innerHTML=originalLabel;},1800);
+  if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),120000);
+  setTimeout(()=>{button.disabled=false;button.innerHTML=originalLabel;},2200);
  }
 });
 $('changeTemplate').addEventListener('click',()=>{chosen=null;photoImage=null;$('photo').value='';$('uploadName').textContent=words[lang].upload;$('recipient').value='';$('recipientPosition').value='';$('sender').value='';$('senderPosition').value='';$('editorLayout').hidden=true;$('empty').hidden=false;renderTemplates();$('templates').scrollIntoView({behavior:'smooth'})});

@@ -110,3 +110,20 @@
 @media(max-width:800px){
   .preview-paper canvas{width:min(100%, 560px);max-height:none}
 }
+
+
+/* V24: accessible, bilingual Terms of Use dialog. */
+.footer-terms{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.footer-terms:hover{color:var(--blue,#168fd2)}
+.terms-backdrop{z-index:1001}
+.terms-dialog{position:relative;width:min(760px,calc(100vw - 32px));max-height:min(88vh,900px);overflow:auto;box-sizing:border-box;padding:clamp(24px,4vw,42px);border-radius:24px;background:#fff;color:#182b42;box-shadow:0 24px 80px rgba(8,24,42,.25)}
+.terms-dialog h2{margin:10px 52px 12px 0;font-size:clamp(25px,3vw,34px);line-height:1.45}
+.terms-intro{color:#64748b;line-height:1.85;margin:0 0 22px}
+.terms-content section{padding:17px 0;border-top:1px solid #e8edf2}
+.terms-content h3{margin:0 0 8px;color:#176e82;font-size:clamp(17px,2vw,20px);line-height:1.55}
+.terms-content p,.terms-content li{font-size:15px;line-height:1.9;color:#475569}
+.terms-content p{margin:0}
+.terms-content ul{padding-left:22px;margin:8px 0 0}
+.terms-content li+li{margin-top:7px}
+.terms-date{margin-top:18px!important;color:#8793a1!important;font-size:13px!important}
+@media(max-width:600px){.terms-dialog{width:calc(100vw - 20px);max-height:90vh;padding:22px 18px;border-radius:18px}.terms-content p,.terms-content li{font-size:14px;line-height:1.85}}
